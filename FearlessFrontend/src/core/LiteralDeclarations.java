@@ -30,7 +30,7 @@ public final class LiteralDeclarations{
   public static final List<TName> notValues= List.of(dataRead, dataEdit, fileLog, inMemoryLog);
   public static final List<TName> concreteNotGeneric= List.of(attenuator, infoMain, dataRead, fileLog, inMemoryLog);
   public static final TName finalMethods= new TName("base.Final", 1, Pos.unknown);
-  public static final List<TName> claims= List.of(new TName("base.OpenWith", 1, Pos.unknown), new TName("base.OpenWith", 2, Pos.unknown), new TName("base.Shortcut", 1, Pos.unknown), new TName("base.Shortcut", 2, Pos.unknown), new TName("base.PreLoadIcon", 1, Pos.unknown));
+  public static final List<TName> claims= List.of(new TName("base.OpenWith", 1, Pos.unknown), new TName("base.OpenWith", 2, Pos.unknown), new TName("base.Shortcut", 1, Pos.unknown), new TName("base.Shortcut", 2, Pos.unknown));
   public static final TName baseId= new TName("base.BaseId", 2, Pos.unknown);
   public static final TName baseContainer= new TName("base.BaseContainer", 1, Pos.unknown);
   public static final TName baseVoid= new TName("base.Void", 0, Pos.unknown);
