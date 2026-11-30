@@ -154,7 +154,7 @@ final class ReconcileTest{
   private void reconcile(String identity, Path command, List<String> extensions){ reconcile(identity, command, extensions, List.of()); }
   private void reconcile(String identity, Path command, List<String> extensions, List<String> taken){
     var icons= extensions.stream().map(e -> new Icon(e, tmp.resolve("icon.ico"), png())).toList();
-    FileAssociations.reconcile(identity, identity, family, command, icons, taken, List.of(), png(), replaced::add,
+    FileAssociations.reconcile(identity, identity, family, command, icons, taken, png(), replaced::add,
       s -> new IllegalStateException("ambiguous "+s),
       s -> new IllegalStateException("notOurs "+s),
       s -> new IllegalStateException("notTaken "+s),

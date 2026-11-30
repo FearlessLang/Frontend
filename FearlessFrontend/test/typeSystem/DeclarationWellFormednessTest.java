@@ -1387,6 +1387,6 @@ shared libraries often use workerNNN or frameworkNNN.
 Error 7 WellFormedness""", SourceOracle.debugBuilder().put(1, "A:{}").build());}
 @Test void claimsWithoutExtension(){ok(List.of("""
 Icon:{}
-M: base.Main, base.OpenWith[Icon], base.Shortcut[Icon], base.PreLoadIcon[Icon]{ .main -> base.Void }
+M: base.Main, base.OpenWith[Icon], base.Shortcut[Icon]{ .main -> base.Void }
 """));}
 }

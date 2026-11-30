@@ -47,7 +47,6 @@ import fileAssociations.Icon;
 import fileAssociations.LinuxAssociations;
 import fileAssociations.MacAssociations;
 import fileAssociations.MacAssociations.Declared;
-import fileAssociations.WindowIcon;
 import fileAssociations.WindowsAssociations;
 import tools.Fs;
 import tools.OpenPath;
@@ -229,15 +228,14 @@ final class AssociationsTest{
     return file;
   }
   private void reconcile(String... extensions){ taking(List.of(), extensions); }
-  private void taking(List<String> taken, String... extensions){ reconcile(identity, List.of(), taken, extensions); }
-  private void reconcile(List<WindowIcon> windows, String... extensions){ reconcile(identity, windows, List.of(), extensions); }
-  private void reconcile(String identity, List<WindowIcon> windows, List<String> taken, String... extensions){
-    reconcile(identity, windows, taken, Stream.of(extensions).map(e -> { var png= icon(e.hashCode() & 0xffffff); return new Icon(e, png, png); }).toList());
+  private void taking(List<String> taken, String... extensions){ reconcile(identity, taken, extensions); }
+  private void reconcile(String identity, List<String> taken, String... extensions){
+    reconcile(identity, taken, Stream.of(extensions).map(e -> { var png= icon(e.hashCode() & 0xffffff); return new Icon(e, png, png); }).toList());
   }
-  private void reconcile(List<Icon> icons){ reconcile(identity, List.of(), List.of(), icons); }
-  private void reconcile(String identity, List<WindowIcon> windows, List<String> taken, List<Icon> icons){
+  private void reconcile(List<Icon> icons){ reconcile(identity, List.of(), icons); }
+  private void reconcile(String identity, List<String> taken, List<Icon> icons){
     var program= icon(0x123456);
-    FileAssociations.reconcile(identity, "Fearless Manager", family, Fs.isMac() ? macCommand : command, icons, taken, windows, program, replaced::add,
+    FileAssociations.reconcile(identity, "Fearless Manager", family, Fs.isMac() ? macCommand : command, icons, taken, program, replaced::add,
       s -> new IllegalStateException("ambiguous "+s),
       s -> new IllegalStateException("notOurs "+s),
       s -> new IllegalStateException("notTaken "+s),
@@ -268,9 +266,6 @@ final class AssociationsTest{
   private void sysMime(String file, String text){
     var path= sys.resolve("mime").resolve(file);
     Fs.writeUtf8(path, (Files.exists(path) ? Fs.readUtf8(path) : "")+text);
-  }
-  private List<String> windowEntries(){
-    return Fs.of(() -> { try (var s= Files.list(home.resolve("applications"))){ return s.map(p -> p.getFileName().toString()).filter(n -> !n.equals(identity+".desktop")).sorted().toList(); }});
   }
   private static Path preferencesFile(){ return Path.of(System.getProperty("user.home"), "Library", "Preferences", MacAssociations.preferences+".plist"); }
   private static void withReadOnly(Path p, Runnable body){
@@ -386,7 +381,7 @@ final class AssociationsTest{
       var probe= MacAssociations.home.resolve("fearlessAssociationsTestProbe.app");
       assertEquals(html, declared.apply("htm").getFirst());
       try{
-        reconcile("fearlessAssociationsTestProbe", List.of(), List.of(), ".fcommonsprobe");
+        reconcile("fearlessAssociationsTestProbe", List.of(), ".fcommonsprobe");
         assertEquals(List.of(new Declared("fearlessassociationstestprobe.fcommonsprobe", probe)), declared.apply("fcommonsprobe"));
         var file= root.resolve("x.fcommonsprobe");
         Fs.writeUtf8(file, "x");
@@ -956,75 +951,6 @@ final class AssociationsTest{
     }
     finally{ apps.toFile().setWritable(true); }
     assertTrue(Files.exists(desktopFile()));
-  }
-  @Test void anEntryOfAWindowClassTheUserCanNotChangeIsRefusedBeforeWritingAnything(){
-    if (Fs.isWindows()){
-      var unread= new WindowIcon("fearless-1a2b-game.IconsGame", "Game", Path.of("C:\\projects\\game"), root.resolve("nowhere").resolve("game.png"));
-      reconcile(List.of(unread), ".ffile901");
-      assertEquals(List.of(identity), FileAssociations.identities(family));
-      return;
-    }
-    if (Fs.isMac()){
-      var game= new WindowIcon("fearless-1a2b-game.IconsGame", "Game", Path.of("/projects/game"), icon(0x00ff00));
-      reconcile(List.of(game), ".fapp123");
-      withReadOnly(contents("Resources"), () -> assertEquals("notWritable "+contents("Resources"), assertThrows(IllegalStateException.class, () -> reconcile(List.of(game), ".ffile002")).getMessage()));
-      plistIs(document("fapp123", "Owner", "fearlessmanaged0-001.fapp123"), exported("fapp123"));
-      assertEquals(List.of(bundle()), registered);
-      return;
-    }
-    reconcile(".ffile001");
-    var apps= sys.resolve("applications");
-    Fs.writeUtf8(apps.resolve(identity+"-1a2b.desktop"), "[Desktop Entry]\nNoDisplay=true\n");
-    assertTrue(apps.toFile().setWritable(false));
-    try{
-      assertFalse(Files.isWritable(apps), "This test needs a user that the permission denies: run the tests as a normal user, not as root.");
-      assertEquals("notWritable "+apps, refused(".ffile002"));
-    }
-    finally{ apps.toFile().setWritable(true); }
-    assertTrue(Files.exists(desktopFile()));
-  }
-  @Test void aWindowOfAProgramShowsTheIconOfItsProject(){
-    if (Fs.isWindows()){
-      var game= new WindowIcon("fearless-1a2b-game.IconsGame", "Game", Path.of("C:\\projects\\game"), icon(0x00ff00));
-      reconcile(List.of(game), ".ffile901");
-      var written= reg("query", user+identity, "/s").orElseThrow()+reg("query", classes+identity+".ffile901", "/s").orElseThrow();
-      FileAssociations.eradicateAll(family, IllegalStateException::new);
-      reconcile(".ffile901");
-      assertEquals(written, reg("query", user+identity, "/s").orElseThrow()+reg("query", classes+identity+".ffile901", "/s").orElseThrow());
-      return;
-    }
-    var game= new WindowIcon("fearless-1a2b-game.IconsGame", "Game", Path.of("/projects/game"), icon(0x00ff00));
-    var tool= new WindowIcon("fearless-1a2b-game.IconsTool", "Game", Path.of("/projects/game"), icon(0x00ff00));
-    if (Fs.isMac()){
-      reconcile(List.of(game, tool), ".fearless");
-      plistIs(document("fearless", "Owner", "fearlessmanaged0-001.fearless"), exported("fearless"));
-      assertEquals(bundleFiles(icns("fearless")), files());
-      assertEquals(List.of(identity), FileAssociations.identities(family));
-      return;
-    }
-    reconcile(List.of(game, tool), ".fearless");
-    var entries= windowEntries();
-    assertEquals(2, entries.size());
-    entries.forEach(n -> assertTrue(n.matches(identity+"-[0-9a-f]+\\.desktop"), n));
-    Err.strCmp("""
-[Desktop Entry]
-Type=Application
-Name=Game
-Exec=env LC_ALL=C.UTF-8 "/opt/fearlessManaged0_001/bin/fearlessManaged0_001" "/projects/game"
-Icon=[###]/home/icons/hicolor/256x256/mimetypes/fearlessManaged0_001-[###].png
-StartupWMClass=fearless-1a2b-game.IconsGame
-NoDisplay=true
-Terminal=false
-""", Fs.readUtf8(home.resolve("applications").resolve(entries.stream().filter(n -> Fs.readUtf8(home.resolve("applications").resolve(n)).contains("IconsGame")).findFirst().orElseThrow())));
-    assertEquals(2, icons().size());
-    assertEquals(List.of(identity), FileAssociations.identities(family));
-    ran.clear();
-    reconcile(List.of(game, tool), ".fearless");
-    assertEquals(rebuilt(), ran);
-    reconcile(List.of(game), ".fearless");
-    assertEquals(1, windowEntries().size());
-    FileAssociations.eradicateAll(family, IllegalStateException::new);
-    assertEquals(List.of(), windowEntries());
   }
   @Test void aRegistrationOfAnotherProgramThatCanNotBeReadIsIgnored(){
     if (Fs.isWindows()){
