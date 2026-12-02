@@ -987,6 +987,58 @@ or implement "base.Shortcut[_]" to let the Fearless manager choose one.
 One: base.Main, base.Shortcut[Icon,"foo"]{ .main -> base.Void }
 Icon: {}
 """));}
+@Test void shortcutOfAMainWithAPrime(){failWf("""
+001| One': base.Main, base.Shortcut[Icon]{ .main -> base.Void }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+While inspecting type declaration "One'"
+Type declaration "One'" implements "base.Shortcut[Icon]".
+A type can only implement "base.Shortcut[_]" when its type name corresponds to a valid shortcut file name.
+This means that the type name:
+- does not end with "'";
+- has no "_" followed by a lowercase letter;
+- is none of "Con", "Prn", "Aux", "Nul", "Com1".."Com9", "Lpt1".."Lpt9".
+""", List.of("""
+One': base.Main, base.Shortcut[Icon]{ .main -> base.Void }
+Icon: {}
+"""));}
+@Test void shortcutOfAMainWithAnUnderscoreBeforeALowercaseLetter(){failWf("""
+001| One_two: base.Main, base.Shortcut[Icon,"fapp001"]{ .main -> base.Void }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+While inspecting type declaration "One_two"
+Type declaration "One_two" implements `base.Shortcut[Icon,"fapp001"]`.
+A type can only implement "base.Shortcut[_,_]" when its type name corresponds to a valid shortcut file name.
+This means that the type name:
+- does not end with "'";
+- has no "_" followed by a lowercase letter;
+- is none of "Con", "Prn", "Aux", "Nul", "Com1".."Com9", "Lpt1".."Lpt9".
+""", List.of("""
+One_two: base.Main, base.Shortcut[Icon,"fapp001"]{ .main -> base.Void }
+Icon: {}
+"""));}
+@Test void shortcutOfAMainNamedAfterAWindowsReservedDeviceName(){failWf("""
+001| Con: base.Main, base.Shortcut[Icon]{ .main -> base.Void }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+While inspecting type declaration "Con"
+Type declaration "Con" implements "base.Shortcut[Icon]".
+A type can only implement "base.Shortcut[_]" when its type name corresponds to a valid shortcut file name.
+This means that the type name:
+- does not end with "'";
+- has no "_" followed by a lowercase letter;
+- is none of "Con", "Prn", "Aux", "Nul", "Com1".."Com9", "Lpt1".."Lpt9".
+""", List.of("""
+Con: base.Main, base.Shortcut[Icon]{ .main -> base.Void }
+Icon: {}
+"""));}
+@Test void mainWithNoShortcutNamedFreely(){ok(List.of("""
+One': base.Main{ .main -> base.Void }
+One_two: base.Main, base.OpenWith[Icon]{ .main -> base.Void }
+Con: base.Main{ .main -> base.Void }
+OneTwo: base.Main, base.Shortcut[Icon]{ .main -> base.Void }
+Icon: {}
+"""));}
 @Test void openWithFapp(){failWf("""
 001| One: base.Main, base.OpenWith[Icon,"fapp001"]{ .main -> base.Void }
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
