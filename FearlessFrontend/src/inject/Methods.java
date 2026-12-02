@@ -168,6 +168,8 @@ public record Methods(
     var cs= allCs.stream().filter(c -> LiteralDeclarations.claims.contains(c.name())).toList();
     if (cs.isEmpty()){ return; }
     if (!names.contains(LiteralDeclarations.main)){ throw p.err().claimNotMain(d, cs.getFirst().name()); }
+    var noFile= Fs.fileNameOfType(d.name().simpleName()).filter(f -> !Fs.winReserved.contains(f)).isEmpty();
+    if (noFile){ cs.stream().filter(c -> c.name().simpleName().equals("Shortcut")).findFirst().ifPresent(c -> { throw p.err().shortcutNameNotAllowed(d, c); }); }
     var exts= new HashMap<String,IT.C>();
     for (var c : cs){
       if (!(c.ts().getFirst() instanceof IT.RCC i && i.c().ts().isEmpty())){ throw p.err().claimIconNotConcrete(d, c); }

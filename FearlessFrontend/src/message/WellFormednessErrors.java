@@ -653,6 +653,14 @@ public record WellFormednessErrors(String pkgName, Map<String,String> map, Map<S
     return wf(implementing(owner, claim)
       .line("Only a main can implement "+err().tNameADisp(claim)+":\n"+err().expRepr(owner)+" must also implement "+err().tNameADisp(LiteralDeclarations.main)+",\ndirectly or through one of its supertypes."), owner);
   }
+  public FearlessException shortcutNameNotAllowed(E.Literal owner, IT.C c){
+    return wf(implementing(owner, c)
+      .line("A type can only implement "+err().tNameADisp(c.name())+" when its type name corresponds to a valid shortcut file name.")
+      .bullets("This means that the type name:", List.of(
+        "does not end with \"'\";",
+        "has no \"_\" followed by a lowercase letter;",
+        "is none of \"Con\", \"Prn\", \"Aux\", \"Nul\", \"Com1\"..\"Com9\", \"Lpt1\"..\"Lpt9\".")), owner);
+  }
   public FearlessException claimIconNotConcrete(E.Literal owner, IT.C c){
     return wf(implementing(owner, c)
       .line(err().typeRepr(c.ts().getFirst())+" is not a valid icon.")
