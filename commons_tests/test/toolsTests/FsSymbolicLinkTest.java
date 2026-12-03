@@ -24,6 +24,7 @@ import tools.Fs;
 import utils.Err;
 
 final class FsSymbolicLinkTest{
+  static{ Err.setUp(org.opentest4j.AssertionFailedError.class, org.junit.jupiter.api.Assertions::assertEquals, org.junit.jupiter.api.Assertions::assertTrue); }
   @TempDir Path root;
   private static Path link(Path link, Path target){
     try{ return Files.createSymbolicLink(link, target); }

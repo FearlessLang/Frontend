@@ -17,6 +17,7 @@ import tools.Fs;
 import utils.Err;
 
 final class ChildJvmTest{
+  static{ Err.setUp(org.opentest4j.AssertionFailedError.class, org.junit.jupiter.api.Assertions::assertEquals, org.junit.jupiter.api.Assertions::assertTrue); }
   @TempDir static Path classes;
   @BeforeAll static void compileSpam(){
     var src= classes.resolve("Spam.java");
