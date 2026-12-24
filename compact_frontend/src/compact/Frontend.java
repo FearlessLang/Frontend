@@ -713,7 +713,7 @@ import java.util.stream.*;
         case null->true;
         case E.X x->x.name.equals(m.v.get(0));
         case Call c->c.e instanceof E.X x&&x.name.equals(m.v.get(0))&&c.name.equals(new N(".as",1))
-          &&m.s.types.get(0) instanceof R cc&&has(decs.apply(cc.c.name).cs,container);
+          &&c.es.get(0) instanceof Literal&&m.s.types.get(0) instanceof R cc&&has(decs.apply(cc.c.name).cs,container);
         default->false;
       });}
       for(var parent:l.cs){kind(l.b,new R(imm,parent),allRC);var sup=decs.apply(parent.name);no(!inst(sup));for(var m:filter(sup.ms,x->x.s.o.equals(sup.name))){
