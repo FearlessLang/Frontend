@@ -458,11 +458,10 @@ import java.util.stream.*;
     }
     Literal magic(Literal d){var supers=d.cs;no(filter(supers,c->c.name.equals(widen)).size()>1);
       if(has(supers,identity)){var m=d.ms.get(0);no(d.ms.size()!=1||m.e==null&&!m.s.abs&&!has(from(m.s.o).cs,identity));}
-      if(has(supers,log)){var s=d.name.simple();no(s.matches(".*('|_[a-z]).*"));var f=s.replaceAll("[A-Z]","_$0").toLowerCase(Locale.ROOT).substring(1);
-        no(f.matches("con|prn|aux|nul|(com|lpt)[1-9]|_rank_.*")||f.length()+d.name.pk().length()>184);
-      }
+      var s=d.name.simple();var noFile=s.matches(".*('|_[a-z]).*|Con|Prn|Aux|Nul|(Com|Lpt)[1-9]");
+      no(has(supers,log)&&(noFile||s.startsWith("_Rank")||s.replaceAll("[A-Z]","_$0").length()+d.name.pk().length()>185));
       var cl=filter(supers,c->claims.contains(c.name));no(cl.size()>0&&!has(supers,main));var exts=new HashSet<String>();
-      for(var c:cl){no(!(c.types.get(0)instanceof R i&&i.c.types.size()==0));if(c.types.size()==1)continue;
+      for(var c:cl){no(noFile&&c.name.simple().equals("Shortcut")||!(c.types.get(0)instanceof R i&&i.c.types.size()==0));if(c.types.size()==1)continue;
         var ext=quoted(c.types.get(1));
         no(!ext.matches("[a-z0-9]{1,16}")||ext.equals("fearless")||c.name.simple().equals("Shortcut")!=ext.matches("fapp[0-9]{3}")||!exts.add(ext));
       }
@@ -484,11 +483,9 @@ import java.util.stream.*;
     List<M>pair(List<M>ms,List<S>sigs,Literal o){var res=new Vector<M>();var ss=new Vector<>(sigs);var ns=new Vector<>(filter(sigs,s->!any(ms,m->s.m.equals(m.s.m))));
       for(var m:Util.<M>push(filter(ms,x->x.s.m!=null),map(filter(ms,x->x.s.m==null),x->name(x,ns)))){
       var r=m.s.r;
-      var taken=filter(ss,s->s.m.equals(m.s.m)&&(r==null||r==s.r));ss.removeAll(taken);
-      var match=group(taken,s->s.r);
-      if(r==null&&match.size()>1&&or(o.r,or(o.t.erc(),imm)).h().ro()){
-        ss.addAll(or(match.remove(mut),list()));
-      }var first=true;
+      var match=group(filter(ss,s->s.m.equals(m.s.m)&&(r==null||r==s.r)),s->s.r);
+      if(r==null&&match.size()>1&&or(o.r,or(o.t.erc(),imm)).h().ro())match.remove(mut);
+      match.values().forEach(ss::removeAll);var first=true;
       for(var matches:match.size()==0?list(Util.<S>list()):match.values()){
         res.add(pair(matches,first?m:m.body(copy(m.e)),o));first=false;
       }
