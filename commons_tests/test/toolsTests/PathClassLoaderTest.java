@@ -41,10 +41,21 @@ final class PathClassLoaderTest{
       } }
       """);
     Fs.writeUtf8(src.resolve("Lib.java"), "public class Lib{ public static String name(){ return \"lib\"; } }\n");
+    Fs.writeUtf8(src.resolve("Leaf.java"), "public interface Leaf{ Leaf instance= new _Instance(); final class _Instance implements Leaf{} }\n");
+    Fs.writeUtf8(src.resolve("Loaded.java"), """
+      public class Loaded{ public static void main(String[] a) throws Exception{
+        var loaded= ClassLoader.class.getDeclaredMethod("findLoadedClass", String.class);
+        loaded.setAccessible(true);
+        var l= Loaded.class.getClassLoader();
+        System.out.print((loaded.invoke(l, "Leaf$_Instance") != null)+" ");
+        Class.forName("Leaf", false, l);
+        System.out.print((loaded.invoke(l, "Leaf$_Instance") != null)+"\\n");
+      } }
+      """);
     var probe= tmp.resolve("probe");
     var lib= tmp.resolve("lib");
     Fs.runTool("javac", List.of("-d", lib.toString(), src.resolve("Lib.java").toString()));
-    Fs.runTool("javac", List.of("-d", probe.toString(), "-cp", lib.toString(), src.resolve("Probe.java").toString()));
+    Fs.runTool("javac", List.of("-d", probe.toString(), "-cp", lib.toString(), src.resolve("Probe.java").toString(), src.resolve("Leaf.java").toString(), src.resolve("Loaded.java").toString()));
     Fs.writeUtf8(probe.resolve("data.txt"), "odd\n");
     Fs.writeUtf8(lib.resolve("data.txt"), "plain\n");
     JavacTool.jar(probe, tmp.resolve("a.jar"));
@@ -79,6 +90,9 @@ final class PathClassLoaderTest{
       odd odd
       2 lib x,y [###]
       """, probe(Map.of("LC_ALL", "C")));
+  }
+  @Test void loadingATypeAlsoLoadsItsInstance() throws InterruptedException{
+    Err.strCmp("false true\n", run(Map.of(), Push.<String>of(PathClassLoader.codeArgs(List.of(plain, odd)), List.of("--add-opens", "java.base/java.lang=ALL-UNNAMED", "-cp", PathClassLoader.jar().toString(), PathClassLoader.class.getName(), "Loaded"))));
   }
   @Test void theSystemLoaderDoesNotReadAJarInAFolderWhoseNameIsNotUnicode() throws InterruptedException{
     Err.strCmp("Error: Could not find or load main class Probe[###]",
