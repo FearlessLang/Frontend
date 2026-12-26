@@ -21,6 +21,7 @@ import utils.Err;
 import utils.Push;
 
 final class PathClassLoaderTest{
+  static{ Err.setUp(org.opentest4j.AssertionFailedError.class, org.junit.jupiter.api.Assertions::assertEquals, org.junit.jupiter.api.Assertions::assertTrue); }
   @TempDir static Path tmp;
   static Path odd;
   static Path plain;
