@@ -132,14 +132,11 @@ public record TypeSystem(TypeScope scope, ViewPointAdaptation v){
     var badBody= m.e().isPresent() && !isId(m);
     if (badBody){ throw tsE().baseIdBadBody(l, m); }
   }
-  private boolean isId(M m){
-    var x= OneOr.of("BaseId # has one parameter", m.xs().stream());
-    return switch (m.e().get()){
-      case X(var name, _) -> name.equals(x);
-      case Call c -> c.e() instanceof X(var recv, _) && recv.equals(x) && c.name().equals(asOne)
-        && isBaseContainer(m.sig().ts().getFirst());
-      default -> false;
-    };
+  private boolean isId(M m){ return isX(m.e().get(), m) || isAsOnX(m) && isBaseContainer(m.sig().ts().getFirst()); }
+  private static boolean isX(E e, M m){ return e instanceof X(var name, _) && name.equals(OneOr.of("BaseId # has one parameter", m.xs().stream())); }
+  public static boolean isAsOnX(M m){
+    return m.e().get() instanceof Call c && isX(c.e(), m) && c.name().equals(asOne)
+      && (c.es().getFirst() instanceof Literal || c.es().getFirst() instanceof Type);
   }
   private boolean isBaseContainer(T t){
     return t instanceof T.RCC(_, var c, _)

@@ -51,8 +51,7 @@ public record TypeSystemErrors(Function<TName,Literal> decs, Package pkg, Linked
     var x= m.xs().getFirst();
     var e= err().line(up(err().expRepr(l))+" implements "+err().tNameADisp(LiteralDeclarations.baseId)+".");
     var span= m.e().get().span().inner;
-    var asOnX= m.e().get() instanceof Call c && c.e() instanceof X(var recv, _) && recv.equals(x) && c.name().equals(new MName(".as", 1));
-    if (!asOnX){ return addExpFrame(l, e
+    if (!TypeSystem.isAsOnX(m)){ return addExpFrame(l, e
       .line("The body of "+methodSig(m.sig().m())+" must be "+disp(x)+" or "+disp(x+".as{...}")+".")
       .line("Only those two shapes are the identity function.")
       .typeErr().addSpan(span));

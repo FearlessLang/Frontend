@@ -4258,6 +4258,55 @@ Customer:Person{}
 Other:{ .cs: base.MList[Customer] -> base.Nope! }
 MyId:base.BaseId[base.MList[Customer],base.MList[Person]]{ #(x)->Other.cs.as{::} }
 """));}
+@Test void baseIdAsWithACallAsArgument(){fail("""
+003| Forge:base.BaseId[base.MList[Person],base.MList[Customer]]{ #(x)->x.as[Customer](base.Nope!) }
+   | ------------------------------------------------------------------^^^^^^^^^^^^^^^^^^^^^^^^^^--
+
+While inspecting type declaration "Forge"
+Type declaration "Forge" implements "base.BaseId[_,_]".
+The body of "#(_)" must be "x" or "x.as{...}".
+Only those two shapes are the identity function.
+""", List.of("""
+Person:{}
+Customer:Person{}
+Forge:base.BaseId[base.MList[Person],base.MList[Customer]]{ #(x)->x.as[Customer](base.Nope!) }
+"""));}
+@Test void baseIdAsWithACallAsArgumentInALambda(){fail("""
+004|   .n(css: base.MList[base.MList[Person]]): base.MList[base.MList[Customer]] -> css.as{ #(x)->x.as[Customer](base.Nope!) }
+   |   -----------------------------------------------------------------------------------~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^~~
+
+While inspecting object literal instance of "base.BaseId[base.MList[Person],base.MList[Customer]]" > method "User.n(_)" (line 4)
+Object literal instance of "base.BaseId[base.MList[Person],base.MList[Customer]]" implements "base.BaseId[_,_]".
+The body of "#(_)" must be "x" or "x.as{...}".
+Only those two shapes are the identity function.
+""", List.of("""
+Person:{}
+Customer:Person{}
+User:{
+  .n(css: base.MList[base.MList[Person]]): base.MList[base.MList[Customer]] -> css.as{ #(x)->x.as[Customer](base.Nope!) }
+  }
+"""));}
+@Test void baseIdAsWithANamedBaseIdAsArgument(){ok(List.of("""
+Person:{}
+Customer:Person{}
+MyId:base.BaseId[Customer,Person]{ #(x)->x }
+MyIds:base.BaseId[base.MList[Customer],base.MList[Person]]{ #(x)->x.as(MyId) }
+"""));}
+@Test void baseIdAsWithAnAbstractBaseIdAsArgument(){fail("""
+004| Forge:base.BaseId[base.MList[Person],base.MList[Customer]]{ #(x)->x.as(Abs) }
+   |                                                             -----------^^^-
+
+While inspecting object literal instance of "Abs" > method "Forge#(_)" (line 4)
+This object literal is missing a required method.
+Missing: the "imm" method "#(_)".
+Required by: "base.BaseId[_,_]".
+Add an implementation for "#(_)" inside the object literal.
+""", List.of("""
+Person:{}
+Customer:Person{}
+Abs:base.BaseId[Person,Customer]{}
+Forge:base.BaseId[base.MList[Person],base.MList[Customer]]{ #(x)->x.as(Abs) }
+"""));}
 @Test void baseIdAbstractAlias(){ok(List.of("""
 Person:{}
 Customer:Person{}
@@ -6377,8 +6426,8 @@ Only those two shapes are the identity function.
 """, List.of("""
 I: base.BaseId[I,I]{ #(x)->x#(x) }
 """));}
-@Test void baseIdAsOnATypeParameterArgument(){fail("""
-001| I[X:*]: base.BaseId[X,I[X]]{ #(x)->x.as[I[X]](this) }
+@Test void baseIdAsOnATypeParameter(){fail("""
+001| I[X:*]: base.BaseId[X,I[X]]{ #(x)->x.as[I[X]](I[X]) }
    | -----------------------------------^^^^^^^^^^^^^^^^--
 
 While inspecting type declaration "I[_]"
@@ -6387,6 +6436,17 @@ The body of "#(_)" calls ".as(_)" on parameter "x".
 Calling ".as(_)" counts as the identity function only when
 the receiver has a type implementing "base.BaseContainer[_]".
 Parameter "x" has type "X".
+""", List.of("""
+I[X:*]: base.BaseId[X,I[X]]{ #(x)->x.as[I[X]](I[X]) }
+"""));}
+@Test void baseIdAsOnATypeParameterArgument(){fail("""
+001| I[X:*]: base.BaseId[X,I[X]]{ #(x)->x.as[I[X]](this) }
+   | -----------------------------------^^^^^^^^^^^^^^^^--
+
+While inspecting type declaration "I[_]"
+Type declaration "I[_]" implements "base.BaseId[_,_]".
+The body of "#(_)" must be "x" or "x.as{...}".
+Only those two shapes are the identity function.
 """, List.of("""
 I[X:*]: base.BaseId[X,I[X]]{ #(x)->x.as[I[X]](this) }
 """));}
