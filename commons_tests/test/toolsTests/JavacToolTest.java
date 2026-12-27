@@ -1,7 +1,6 @@
 package toolsTests;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -18,16 +17,14 @@ import tools.Fs;
 import tools.JavacTool;
 
 final class JavacToolTest{
-  private static void compiles(Path folder){
+  private static void compiles(Path folder){ compiles(folder, "class A{}\n", "A.class"); }
+  private static void compiles(Path folder, String code, String... classes){
     var src= folder.resolve("src");
-    Fs.writeUtf8(src.resolve("A.java"), "class A{}\n");
-    var classes= folder.resolve("classes");
-    Fs.ensureDir(classes);
+    Fs.writeUtf8(src.resolve("A.java"), code);
     var jar= folder.resolve("out").resolve("A.jar");
     Fs.ensureDir(jar.getParent());
-    Fs.of(() -> JavacTool.compileTree(src, classes, () -> {}, jar, List.of()));
-    assertTrue(Files.isRegularFile(classes.resolve("A.class")));
-    assertEquals(List.of("META-INF/MANIFEST.MF", "A.class"), Fs.of(() -> entries(jar)));
+    Fs.of(() -> JavacTool.compileTree(src, _ -> {}, jar, List.of()));
+    assertEquals(List.of(classes), Fs.of(() -> entries(jar)).stream().sorted().toList());
   }
   private static List<String> entries(Path jar) throws IOException{
     try (var in= new ZipInputStream(Files.newInputStream(jar))){
@@ -40,6 +37,11 @@ final class JavacToolTest{
   @Test void backslashInProjectFolder(@TempDir Path tmp){ compiles(tmp.resolve("a\\b")); }
   @Test void projectFolderWhoseNameIsNotUnicode(@TempDir Path tmp){
     compiles(NotUnicode.in(tmp));
+  }
+  @Test void aClassNameLongerThanAFileName(@TempDir Path tmp){
+    var b= "B".repeat(200);
+    var c= "C".repeat(200);
+    compiles(tmp, "class A{ class "+b+"{ class "+c+"{} } }\n", "A$"+b+"$"+c+".class", "A$"+b+".class", "A.class");
   }
   @Test void managerFolderIsNextToTheProgramFolderOfTheLauncher(){
     var dir= Path.of("opt", "fearlessManaged0_002");
