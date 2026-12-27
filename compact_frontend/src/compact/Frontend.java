@@ -463,7 +463,7 @@ import java.util.stream.*;
       var cl=filter(supers,c->claims.contains(c.name));no(cl.size()>0&&!has(supers,main));var exts=new HashSet<String>();
       for(var c:cl){no(noFile&&c.name.simple().equals("Shortcut")||!(c.types.get(0)instanceof R i&&i.c.types.size()==0));if(c.types.size()==1)continue;
         var ext=quoted(c.types.get(1));
-        no(!ext.matches("[a-z0-9]{1,16}")||ext.equals("fearless")||c.name.simple().equals("Shortcut")!=ext.matches("fapp[0-9]{3}")||!exts.add(ext));
+        no(!ext.matches("[a-z0-9]{1,16}")||ext.equals("fearless")||c.name.simple().equals("Shortcut")!=ext.matches("fapp[0-9]+")||!exts.add(ext));
       }
       for(var c:filter(supers,x->x.name.equals(fin))){var m=quoted(c.types.get(0));no(!matches(m,Dot,Op)||any(supers,o->!o.name.equals(fin)&&any(parents(o),p->p.name.equals(fin)&&quoted(p.types.get(0)).equals(m)))&&any(d.ms,mi->mi.s.m.s().equals(m)&&d.name.equals(mi.s.o)));
       }

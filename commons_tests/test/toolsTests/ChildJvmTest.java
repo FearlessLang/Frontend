@@ -17,6 +17,7 @@ import tools.Fs;
 import utils.Err;
 
 final class ChildJvmTest{
+  static{ Err.setUp(org.opentest4j.AssertionFailedError.class, org.junit.jupiter.api.Assertions::assertEquals, org.junit.jupiter.api.Assertions::assertTrue); }
   @TempDir static Path classes;
   @BeforeAll static void compileSpam(){
     var src= classes.resolve("Spam.java");
@@ -28,7 +29,9 @@ final class ChildJvmTest{
         for (var k: a){ System.out.print("|"+(k.equals("locale") ? Locale.getDefault()+","+Locale.getDefault(Locale.Category.FORMAT)+","+Locale.getDefault(Locale.Category.DISPLAY) : System.getProperty(k))); }
       } }
       """);
-    Fs.runTool("javac", List.of("-d", classes.toString(), src.toString(), probe.toString()));
+    var echo= classes.resolve("Echo.java");
+    Fs.writeUtf8(echo, "public class Echo{ public static void main(String[] a){ System.out.print(String.join(\"|\", a)); } }\n");
+    Fs.runTool("javac", List.of("-d", classes.toString(), src.toString(), probe.toString(), echo.toString()));
   }
   static String probe(String... keys) throws InterruptedException{
     var out= new StringBuilder();
@@ -41,6 +44,12 @@ final class ChildJvmTest{
   }
   @Test void aChildNamesFilesLikeItsParent() throws InterruptedException{
     Err.strCmp("|"+System.getProperty("sun.jnu.encoding"), probe("sun.jnu.encoding"));
+  }
+  @Test void aChildGetsItsArgumentsUnchanged() throws InterruptedException{
+    var out= new StringBuilder();
+    var jvm= ChildJvm.start(List.of("-cp", classes.toString(), "Echo", "a${HOME}b", "$HOME", "$$", "100%", "c:\\d e"), out::append);
+    assertEquals(0, jvm.await());
+    Err.strCmp("a${HOME}b|$HOME|$$|100%|c:\\d e", out.toString());
   }
   @Test void killingAChildThatPrintsEndsAwaitNormally() throws InterruptedException{
     for (var i= 0; i < 20; i += 1){

@@ -981,7 +981,7 @@ Type declaration "One" implements `base.Shortcut[Icon,"foo"]`.
 "foo" is not a shortcut extension:
 a shortcut file only starts its main,
 so it must not look like a document of another program or a file of the project.
-A shortcut extension is "fapp" followed by three digits, like "fapp042";
+A shortcut extension is "fapp" followed by digits, like "fapp42";
 or implement "base.Shortcut[_]" to let the Fearless manager choose one.
 """, List.of("""
 One: base.Main, base.Shortcut[Icon,"foo"]{ .main -> base.Void }
@@ -1046,9 +1046,9 @@ Icon: {}
 While inspecting type declaration "One"
 Type declaration "One" implements `base.OpenWith[Icon,"fapp001"]`.
 "fapp001" is a shortcut extension:
-"fapp" followed by three digits names the shortcut files of the Fearless manager.
-Use an extension of the form "ffile" followed by three digits, like "ffile042",
-or a system extension, like "htm";
+"fapp" followed by digits names the shortcut files of the Fearless manager.
+Use an extension of the form "ffile" followed by digits, like "ffile42",
+or a system extension, like "log";
 or implement "base.OpenWith[_]" to let the Fearless manager choose one.
 """, List.of("""
 One: base.Main, base.OpenWith[Icon,"fapp001"]{ .main -> base.Void }

@@ -179,7 +179,7 @@ public record Methods(
       var ext= lit.substring(1, lit.length()-1);
       if (!Fs.isExtSeg(ext) || ext.equals("fearless")){ throw p.err().claimExtInvalid(d, c, ext); }
       var shortcut= c.name().simpleName().equals("Shortcut");
-      if (shortcut != ext.matches("fapp[0-9]{3}")){ throw shortcut ? p.err().claimShortcutNotFapp(d, c, ext) : p.err().claimOpenWithFapp(d, c, ext); }
+      if (shortcut != ext.matches("fapp[0-9]+")){ throw shortcut ? p.err().claimShortcutNotFapp(d, c, ext) : p.err().claimOpenWithFapp(d, c, ext); }
       var prev= exts.putIfAbsent(ext, c);
       if (prev != null){ throw p.err().claimExtTwice(d, prev, c, ext); }
     }

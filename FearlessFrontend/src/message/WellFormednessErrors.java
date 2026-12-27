@@ -680,12 +680,12 @@ public record WellFormednessErrors(String pkgName, Map<String,String> map, Map<S
   public FearlessException claimShortcutNotFapp(E.Literal owner, IT.C c, String ext){
     return wf(implementing(owner, c)
       .line(disp(ext)+" is not a shortcut extension:\na shortcut file only starts its main,\nso it must not look like a document of another program or a file of the project.")
-      .line("A shortcut extension is \"fapp\" followed by three digits, like \"fapp042\";\n"+chooseOne(c)+"."), owner);
+      .line("A shortcut extension is \"fapp\" followed by digits, like \"fapp42\";\n"+chooseOne(c)+"."), owner);
   }
   public FearlessException claimOpenWithFapp(E.Literal owner, IT.C c, String ext){
     return wf(implementing(owner, c)
-      .line(disp(ext)+" is a shortcut extension:\n\"fapp\" followed by three digits names the shortcut files of the Fearless manager.")
-      .line("Use an extension of the form \"ffile\" followed by three digits, like \"ffile042\",\nor a system extension, like \"htm\";\n"+chooseOne(c)+"."), owner);
+      .line(disp(ext)+" is a shortcut extension:\n\"fapp\" followed by digits names the shortcut files of the Fearless manager.")
+      .line("Use an extension of the form \"ffile\" followed by digits, like \"ffile42\",\nor a system extension, like \"log\";\n"+chooseOne(c)+"."), owner);
   }
   public FearlessException claimExtTwice(E.Literal owner, IT.C first, IT.C second, String ext){
     return wf(err()
