@@ -5,9 +5,11 @@ import java.math.BigInteger;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 
 import core.E.Literal;
 import fearlessParser.TokenKind;
+import utils.Join;
 import utils.Pos;
 import utils.Push;
 import utils.Bug;
@@ -95,12 +97,16 @@ public final class LiteralDeclarations{
     var d= Double.parseDouble(floatPayload(raw));
     return d == 0 ? 0.0 : d;
   }
+  public static String javaString(String raw){
+    if (raw.length() > 65000){ return Join.of(Pattern.compile(".{1,65000}").matcher(raw).results().map(m -> javaString(m.group())), "String.join(\"\",", ",", ")"); }
+    return "\""+raw.replace("\\", "\\\\").replace("\"", "\\\"")+"\"";
+  }
   public static String toJavaLiteral(String s){
     var strLit= s.startsWith("`") || s.startsWith("\"");
     if (strLit){
       var raw= s.substring(1, s.length()-1);
       assert !raw.contains("\n");
-      return "\""+raw.replace("\\", "\\\\").replace("\"", "\\\"")+"\"";
+      return javaString(raw);
     }
     var ns= stripUnderscores(s);
     if (TokenKind.isKind(ns, TokenKind.UnsignedInt)){
