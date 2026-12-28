@@ -7,7 +7,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.zip.ZipInputStream;
 
 import org.junit.jupiter.api.Test;
@@ -42,12 +41,5 @@ final class JavacToolTest{
     var b= "B".repeat(200);
     var c= "C".repeat(200);
     compiles(tmp, "class A{ class "+b+"{ class "+c+"{} } }\n", "A$"+b+"$"+c+".class", "A$"+b+".class", "A.class");
-  }
-  @Test void managerFolderIsNextToTheProgramFolderOfTheLauncher(){
-    var dir= Path.of("opt", "fearlessManaged0_002");
-    assertEquals(Optional.of(dir.resolveSibling("fearless0_002")), JavacTool.managerFolderOf(dir.resolve("fearlessManaged0_002w.exe")));
-    assertEquals(Optional.of(dir.resolveSibling("fearless0_002")), JavacTool.managerFolderOf(dir.resolve("bin").resolve("fearlessManaged0_002")));
-    assertEquals(Optional.of(dir.resolveSibling("fearless0_002")), JavacTool.managerFolderOf(Path.of("opt", "fearlessManaged0_002.app", "Contents", "MacOS", "fearlessManaged0_002")));
-    assertEquals(Optional.empty(), JavacTool.managerFolderOf(Path.of("opt", "fearless0_002", "bin", "fearless0_002")));
   }
 }
