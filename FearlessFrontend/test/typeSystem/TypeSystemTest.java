@@ -351,6 +351,63 @@ Signature as inherited by object literal instance of "base.Todo":
 R:{}
 A:{ .foo:base.Todo->{ ! -> this } }
 """));}
+@Test void aSpaceIsMissingAfterAMethodWithNoArguments(){fail("""
+003| A:{ .a(n:N):N -> n#!; }
+   |     -------------~^^
+
+While inspecting method "A.a(_)" (line 3)
+This call to method "#!" cannot typecheck.
+Method "#!" is not declared on type "N".
+A space may be missing, as in "# !".
+
+Available methods on type "N":
+-       #: O
+-       *(N): N
+-       +(N): N
+""", List.of("""
+N:{ *(n:N):N->this; +(n:N):N->this; #:O->O; }
+O:{ !:N->N; }
+A:{ .a(n:N):N -> n#!; }
+"""));}
+@Test void aSpaceIsMissingBeforeTheSignOfANumber(){fail("""
+003| A:{ .a(n:base.Int):base.Int -> n*+8; }
+   |     ---------------------------~^^~
+
+While inspecting method "A.a(_)" (line 3)
+This call to method "*+(_)" cannot typecheck.
+Method "*+(_)" is not declared on type "base.Int".
+A space may be missing, as in "* +8".
+
+Available methods on type "base.Int":
+-       *(base.Int): base.Int
+-       +(base.Int): base.Int
+""", List.of("""
+N:{ *(n:N):N->this; +(n:N):N->this; #:O->O; }
+O:{ !:N->N; }
+A:{ .a(n:base.Int):base.Int -> n*+8; }
+"""));}
+@Test void noSpaceIsMissingBetweenTwoOperatorsWithOneArgument(){fail("""
+003| A:{ .a(n:N):N -> n*+n; }
+   |     -------------~^^~
+
+While inspecting method "A.a(_)" (line 3)
+This call to method "*+(_)" cannot typecheck.
+Method "*+(_)" is not declared on type "N".
+
+Available methods on type "N":
+-       #: O
+-       *(N): N
+-       +(N): N
+""", List.of("""
+N:{ *(n:N):N->this; +(n:N):N->this; #:O->O; }
+O:{ !:N->N; }
+A:{ .a(n:N):N -> n*+n; }
+"""));}
+@Test void theSpacesThatTheErrorsSuggestAreAccepted(){ok(List.of("""
+N:{ *(n:N):N->this; +(n:N):N->this; #:O->O; }
+O:{ !:N->N; }
+A:{ .a(n:N):N -> n# !; .b(n:base.Int):base.Int -> n* +8; }
+"""));}
 @Test void unnamedLiteralThisMisbinding_getsEnclosingLiteralHint(){fail("""
 001| Outer: { #: Inner -> Inner: { .foo: base.Void -> this.bar; .bar: base.Void -> base.Void; } }
    |                               -------------------~~~~^^^^

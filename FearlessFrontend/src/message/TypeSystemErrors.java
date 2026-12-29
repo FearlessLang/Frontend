@@ -13,6 +13,7 @@ import java.util.TreeMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import inject.TypeRename;
 import metaParser.NameSuggester;
@@ -359,6 +360,8 @@ public record TypeSystemErrors(Function<TName,Literal> decs, Package pkg, Linked
     var sameName= candidates.stream().filter(s -> s.m().s().equals(name)).toList();
     if (sameName.isEmpty()){
       var e= err().callCannotTypecheck(c).line("Method "+methodSig(c.name())+" is not declared on "+on+".");
+      candidates.stream().flatMap(s -> withSpace(c, s.m())).max(Comparator.comparing(s -> s.indexOf(' ')))
+        .ifPresent(s -> e.line("A space may be missing, as in "+disp(s)+"."));
       addEnclosingLiteralHintIfReceiverIsThis(e, scope, c, recv);
       if (candidates.isEmpty()){ return withCallSpans(e.line(up(subj)+" does not have any methods.").typeErr(), c); }
       var names= candidates.stream().map(s -> s.m().s()).distinct().sorted().toList();
@@ -381,6 +384,15 @@ public record TypeSystemErrors(Function<TName,Literal> decs, Package pkg, Linked
       .line("This call requires a method with capability "+disp(c.rc())+".")
       .line("Available capabilities for this method: "+availRc)
       .typeErr(), c);
+  }
+  private static Stream<String> withSpace(Call c, MName m){
+    var name= c.name().s();
+    if (name.startsWith(".") || !name.startsWith(m.s())){ return Stream.of(); }
+    var rest= name.substring(m.s().length());
+    if (m.arity() == 0){ return Stream.of(m.s()+" "+rest); }
+    var sign= m.arity() == 1 && List.of("+", "-").contains(rest);
+    return c.es().stream().filter(e -> sign && e instanceof Type).map(e -> ((Type)e).type().c().name().simpleName())
+      .filter(n -> Character.isDigit(n.charAt(0))).map(n -> m.s()+" "+rest+n);
   }
   static boolean isSelfName(TypeScope s, String x){
     return s.methods().anyMatch(m -> m.l().thisName().equals(x));
