@@ -100,7 +100,7 @@ public record InjectionSteps(Methods meths, int cap){
     ei = s.nextStar(bs, g, ei);
     g.latePass();
     ei = s.nextStar(bs, g, ei);
-    return new core.M(mCore.sig(), xs, m.names(), Optional.of(new ToCore(bs, meths, TypeScope.top().pushM(di, mCore)).of(ei, e)));
+    return new core.M(mCore.sig(), xs, m.names(), Optional.of(new ToCore(bs, meths, TypeScope.top().pushM(di, mCore)).ofBody(ei, e)));
   }
   E meet(E e, IT t, boolean late){
     if (e instanceof E.Type tt){ return meetT(tt, t); }
