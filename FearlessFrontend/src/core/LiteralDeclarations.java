@@ -26,6 +26,7 @@ public final class LiteralDeclarations{
   public static final TName main= new TName("base.Main", 0, Pos.unknown);
   public static final TName attenuator= new TName("base.SystemAttenuator", 0, Pos.unknown);
   public static final TName infoMain= new TName("base.InfoMain", 0, Pos.unknown);
+  public static final TName forkJoin= new TName("base.ForkJoin", 0, Pos.unknown);
   public static final TName dataRead= new TName("base.DataRead", 0, Pos.unknown);
   public static final TName inMemoryLog= new TName("base.InMemoryLog", 1, Pos.unknown);
   public static final TName dataEdit= new TName("base.DataEdit", 0, Pos.unknown);
