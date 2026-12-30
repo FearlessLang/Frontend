@@ -545,6 +545,68 @@ Available methods on type "A":
 """, List.of("""
 A:{.foo123:A->this.ba}
 """));}
+@Test void undeclaredMethodWithALambdaArgument(){fail("""
+003| A: { .m(xs: Xs[A]): Xs[A] -> xs.mapp{x -> x} }
+   |      ------------------------~~^^^^^~~~~~~~~
+
+While inspecting method "A.m(_)" (line 3)
+This call to method ".mapp(_)" cannot typecheck.
+Method ".mapp(_)" is not declared on type "Xs[_]".
+Did you mean ".map" ?
+
+Available methods on type "Xs[_]":
+-       .map[R0](F[E,R0]): Xs[R0]
+""", List.of("""
+F[T,R]: { #(t: T): R }
+Xs[E]: { .map[R0](f: F[E,R0]): Xs[R0] -> {}; }
+A: { .m(xs: Xs[A]): Xs[A] -> xs.mapp{x -> x} }
+"""));}
+@Test void undeclaredMethodBeforeAMethodWithALambdaArgument(){fail("""
+003| A: { .m(xs: Xs[A]): Xs[A] -> xs.slef.map{x -> x} }
+   |      ------------------------~~^^^^^------------
+
+While inspecting method "A.m(_)" (line 3)
+This call to method ".slef" cannot typecheck.
+Method ".slef" is not declared on type "Xs[_]".
+
+Available methods on type "Xs[_]":
+-       .map[R0](F[E,R0]): Xs[R0]
+-       .self: Xs[E]
+""", List.of("""
+F[T,R]: { #(t: T): R }
+Xs[E]: { .map[R0](f: F[E,R0]): Xs[R0] -> {}; .self: Xs[E] -> this; }
+A: { .m(xs: Xs[A]): Xs[A] -> xs.slef.map{x -> x} }
+"""));}
+@Test void undeclaredMethodAtTheEndOfALambda(){fail("""
+003| A: { .self: A -> this; .m: A -> Let#{x -> x.slef} }
+   |                        -------------------~^^^^^-
+
+While inspecting method "A.m" (line 3)
+This call to method ".slef" cannot typecheck.
+Method ".slef" is not declared on type "A".
+
+Available methods on type "A":
+-       .m: A
+-       .self: A
+""", List.of("""
+F[T,R]: { #(t: T): R }
+Let: { #[R0](f: F[A,R0]): A -> A }
+A: { .self: A -> this; .m: A -> Let#{x -> x.slef} }
+"""));}
+@Test void undeclaredMethodOnThisWithALambdaArgument(){fail("""
+002| A[E]: { .m: A[E] -> this.k{x -> x} }
+   |         ------------~~~~^^~~~~~~~~
+
+While inspecting method "A[_].m" (line 2)
+This call to method ".k(_)" cannot typecheck.
+Method ".k(_)" is not declared on type "A[_]".
+
+Available methods on type "A[_]":
+-       .m: A[E]
+""", List.of("""
+F[T,R]: { #(t: T): R }
+A[E]: { .m: A[E] -> this.k{x -> x} }
+"""));}
 @Test void emptyLiteralArgumentOfUndeclaredMethod(){fail("""
 001| A:{ .m(x: B): B -> x.foo({}); }
    |     ---------------~^^^^~~~~

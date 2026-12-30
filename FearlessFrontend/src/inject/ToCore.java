@@ -5,6 +5,7 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import core.B;
+import core.FearlessException;
 import core.LiteralDeclarations;
 import core.MName;
 import core.RC;
@@ -14,6 +15,7 @@ import core.TName;
 import core.TSpan;
 import inference.Gamma;
 import inference.IT;
+import message.TypeSystemErrors;
 import offensiveUtils.EqTransparent;
 import typeSystem.Sources;
 import typeSystem.TypeScope;
@@ -24,6 +26,22 @@ import utils.Push;
 import utils.Streams;
 
 public record ToCore(List<B> ctx, Methods meths, TypeScope scope){
+  core.E ofBody(inference.E exp, inference.E orig){
+    try{ return of(exp, orig); }
+    catch (FearlessException fe){ calls(exp).forEach(this::declared); throw fe; }
+  }
+  private void declared(inference.E.Call e){
+    if (!(e.e().t() instanceof IT.RCC t)){ return; }
+    var d= meths._from(t.c().name());
+    if (d == null || d.ms().stream().anyMatch(m -> m.sig().m().equals(e.name()))){ return; }
+    var recvT= new T.RCC(t.rc().orElse(RC.imm), new T.C(d.name(), d.bs().stream().<T>map(b -> new T.X(b.x(), t.span())).toList()), t.span());
+    var recv= e.e() instanceof inference.E.X x ? new core.E.X(x.name(), x.src()) : new core.E.Type(recvT, e.e().src());
+    var es= e.es().stream().<core.E>map(a -> a instanceof inference.E.Type at ? type(at.type(), at.src()) : recv).toList();
+    var c= new core.E.Call(recv, e.name(), e.rc().orElse(RC.imm), List.of(), es, new EqTransparent<>(null), e.src());
+    var err= new TypeSystemErrors(meths::from, meths.p(), new LinkedHashSet<>());
+    var m= (TypeScope.Method)scope;
+    throw err.mCallFrame(m.l(), m.m(), err.methodNotDeclared(scope, c, d, recvT));
+  }
   core.E of(inference.E exp, inference.E orig){ return switch (exp){
     case inference.E.X(var name, _, var src, _) -> new core.E.X(name, src);
     case inference.E.Type(var type, _, var src, _) -> type(type, src);
