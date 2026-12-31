@@ -607,6 +607,34 @@ Available methods on type "A[_]":
 F[T,R]: { #(t: T): R }
 A[E]: { .m: A[E] -> this.k{x -> x} }
 """));}
+@Test void undeclaredMethodOfAHygienicReceiver(){fail("""
+001| A:{ .m: readH base.F[A] -> {}.m }
+   |     -----------------------~~^^
+
+While inspecting method "A.m" (line 1)
+This call to method ".m" cannot typecheck.
+Method ".m" is not declared on type "base.F[_]".
+
+Available methods on type "base.F[_]":
+-  read #: R
+""", List.of("""
+A:{ .m: readH base.F[A] -> {}.m }
+"""));}
+@Test void undeclaredMethodOfAHygienicReceiverWithALambdaArgument(){fail("""
+002| A:{ .h(a: mutH A): mutH A -> a; .m(a: mutH A): A -> this.h(a).k{x -> x} }
+   |                                 --------------------~~~~~~~~~^^~~~~~~~~
+
+While inspecting method "A.m(_)" (line 2)
+This call to method ".k(_)" cannot typecheck.
+Method ".k(_)" is not declared on type "A".
+
+Available methods on type "A":
+-       .h(mutH A): mutH A
+-       .m(mutH A): A
+""", List.of("""
+F[T,R]: { #(t: T): R }
+A:{ .h(a: mutH A): mutH A -> a; .m(a: mutH A): A -> this.h(a).k{x -> x} }
+"""));}
 @Test void emptyLiteralArgumentOfUndeclaredMethod(){fail("""
 001| A:{ .m(x: B): B -> x.foo({}); }
    |     ---------------~^^^^~~~~
