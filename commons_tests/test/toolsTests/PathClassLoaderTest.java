@@ -42,15 +42,11 @@ final class PathClassLoaderTest{
       } }
       """);
     Fs.writeUtf8(src.resolve("Lib.java"), "public class Lib{ public static String name(){ return \"lib\"; } }\n");
-    Fs.writeUtf8(src.resolve("Leaf.java"), "public interface Leaf{ Leaf instance= new _Instance(); final class _Instance implements Leaf{} }\n");
+    Fs.writeUtf8(src.resolve("Leaf.java"), "package _p; public class Leaf{ static{ System.out.print(\"initialized \"); } }\n");
     Fs.writeUtf8(src.resolve("Loaded.java"), """
       public class Loaded{ public static void main(String[] a) throws Exception{
-        var loaded= ClassLoader.class.getDeclaredMethod("findLoadedClass", String.class);
-        loaded.setAccessible(true);
-        var l= Loaded.class.getClassLoader();
-        System.out.print((loaded.invoke(l, "Leaf$_Instance") != null)+" ");
-        Class.forName("Leaf", false, l);
-        System.out.print((loaded.invoke(l, "Leaf$_Instance") != null)+"\\n");
+        Class.forName("_p.Leaf", false, Loaded.class.getClassLoader());
+        System.out.print("loaded\\n");
       } }
       """);
     var probe= tmp.resolve("probe");
@@ -92,8 +88,8 @@ final class PathClassLoaderTest{
       2 lib x,y [###]
       """, probe(Map.of("LC_ALL", "C")));
   }
-  @Test void loadingATypeAlsoLoadsItsInstance() throws InterruptedException{
-    Err.strCmp("false true\n", run(Map.of(), Push.<String>of(PathClassLoader.codeArgs(List.of(plain, odd)), List.of("--add-opens", "java.base/java.lang=ALL-UNNAMED", "-cp", PathClassLoader.jar().toString(), PathClassLoader.class.getName(), "Loaded"))));
+  @Test void loadingATypeAlsoInitializesIt() throws InterruptedException{
+    Err.strCmp("initialized loaded\n", run(Map.of(), Push.<String>of(PathClassLoader.codeArgs(List.of(plain, odd)), List.of("-cp", PathClassLoader.jar().toString(), PathClassLoader.class.getName(), "Loaded"))));
   }
   @Test void theSystemLoaderDoesNotReadAJarInAFolderWhoseNameIsNotUnicode() throws InterruptedException{
     Err.strCmp("Error: Could not find or load main class Probe[###]",
