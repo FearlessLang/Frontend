@@ -34,7 +34,7 @@ public record ToCore(List<B> ctx, Methods meths, TypeScope scope){
     var d= meths._from(t.c().name());
     if (d == null || d.ms().stream().anyMatch(m -> m.sig().m().equals(e.name()))){ return; }
     var recvT= new T.RCC(t.rc().orElse(RC.imm), new T.C(d.name(), d.bs().stream().<T>map(b -> new T.X(b.x(), t.span())).toList()), t.span());
-    var recv= e.e() instanceof inference.E.X x ? new core.E.X(x.name(), x.src()) : new core.E.Type(recvT, e.e().src());
+    var recv= e.e() instanceof inference.E.X x ? new core.E.X(x.name(), x.src()) : new core.E.Type(recvT.withRC(InjectionSteps.noH(recvT.rc())), e.e().src());
     var es= e.es().stream().<core.E>map(a -> a instanceof inference.E.Type at ? type(at.type(), at.src()) : recv).toList();
     var c= new core.E.Call(recv, e.name(), e.rc().orElse(RC.imm), List.of(), es, e.src());
     var err= new TypeSystemErrors(meths::from, meths.p(), new LinkedHashSet<>());

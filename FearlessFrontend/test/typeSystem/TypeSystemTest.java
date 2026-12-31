@@ -607,6 +607,22 @@ Available methods on type "A[_]":
 F[T,R]: { #(t: T): R }
 A[E]: { .m: A[E] -> this.k{x -> x} }
 """));}
+@Test void undeclaredMethodOnAReadHResultWithALambdaArgument(){fail("""
+003| A: { .self: readH A -> this; .m: A -> this.self.k{x -> x} }
+   |                              ---------~~~~~~~~~^^~~~~~~~~
+
+While inspecting method "A.m" (line 3)
+This call to method ".k(_)" cannot typecheck.
+Method ".k(_)" is not declared on type "A".
+
+Available methods on type "A":
+-       .m: A
+-       .self: readH A
+""", List.of("""
+F[T,R]: { #(t: T): R }
+
+A: { .self: readH A -> this; .m: A -> this.self.k{x -> x} }
+"""));}
 @Test void emptyLiteralArgumentOfUndeclaredMethod(){fail("""
 001| A:{ .m(x: B): B -> x.foo({}); }
    |     ---------------~^^^^~~~~
