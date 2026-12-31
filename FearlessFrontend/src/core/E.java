@@ -7,6 +7,7 @@ import utils.Join;
 import utils.Pos;
 
 import java.util.*;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import offensiveUtils.EqTransparent;
@@ -44,12 +45,15 @@ public sealed interface E{
       return rc+" "+name.s()+Join.of(bs, "[", ",", "]", "")+":"+Join.of(cs, "", ", ", "", "")+"{'"+thisName+" "+Join.of(ms, "", "; ", "", "")+"}";
     }
   }
-  record Call(E e, MName name, RC rc, List<T> targs, List<E> es, EqTransparent<T> expectedRes, Src src) implements E{
+  record Call(E e, MName name, RC rc, List<T> targs, List<E> es, EqTransparent<T> expectedRes, EqTransparent<Boolean> isParallel, Src src) implements E{
+    public Call(E e, MName name, RC rc, List<T> targs, List<E> es, Src src){ this(e, name, rc, targs, es, new EqTransparent<>(null), new EqTransparent<>(false), src); }
     public Call{
-      assert nonNull(e, name, rc, targs, expectedRes, src);
+      assert nonNull(e, name, rc, targs, expectedRes, isParallel, src);
       assert unmodifiable(es, "E.Call.es");
       assert unmodifiable(targs, "E.Call.targs");
     }
+    //A variable is already evaluated, and a type or a literal only makes an object.
+    public List<Integer> work(){ return IntStream.range(0, es.size()).boxed().filter(i -> es.get(i) instanceof Call).toList(); }
     @Override public String toString(){
       var _targs= Join.of(targs, "["+rc+",", ",", "", "["+rc);
       var _es= Join.of(es, "(", ", ", ")", "");

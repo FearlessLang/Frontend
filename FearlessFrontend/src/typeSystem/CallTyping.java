@@ -2,6 +2,7 @@ package typeSystem;
 
 import java.util.List;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -29,8 +30,24 @@ record CallTyping(TypeSystem ts, List<B> bs, Gamma g, Call c, List<TRequirement>
     var mat= typeArgsOnce(d, rcc0.rc(), base, app);
     var possible= mat.candidatesOkForAllArgs();//This is indexes of MTypes allowed by the arguments
     if (possible.isEmpty()){ throw ts.tsE().methodPromotionsDisagreeOnArguments(d, c, mat); }
+    c.isParallel().inner = c.e() instanceof Type && d.name().equals(LiteralDeclarations.forkJoin) && isParallel(possible.stream().map(mat::candidate).toList());
     if (rs.isEmpty()){ return List.of(Reason.pass(bestUnique(mat, possible))); }
     return rs.stream().map(req -> resForReq(d, sig, mat, possible, req)).toList();
+  }
+  //Conditions (A) and (B) of the paper: a variable or a literal does no work, so only the arguments that are calls count.
+  private boolean isParallel(List<MType> possible){
+    var work= c.work();
+    var isolated= new CaptureWalk(bs, g, RC::isIsoOrImm);
+    return work.size() > 1 && (work.stream().filter(i -> !isolated.isFree(c.es().get(i))).count() < 2 || work.stream().allMatch(i -> okAsRead(possible, i)));
+  }
+  private boolean okAsRead(List<MType> possible, int argi){
+    var reqs= possible.stream().map(m -> m.ts().get(argi)).distinct().map(t -> new TRequirement("", t)).toList();
+    try{ return new TypeSystem(ts.scope().pushCall(c), ts.v()).typeOf(bs, g.map(this::asRead), c.es().get(argi), reqs).stream().allMatch(Reason::isEmpty); }
+    catch (FearlessException _){ return false; }
+  }
+  private Change asRead(Change current){
+    if (!(current instanceof Change.WithT w) || ts.k().of(bs, w.currentT(), EnumSet.of(RC.iso, RC.imm))){ return current; }
+    return new Change.Same(w.currentT().readImm());
   }
   private boolean mayBeH(RC recv, MType base){
     return recv.isH() || Push.of(base.ts(), base.t()).stream().anyMatch(this::mayBeH);

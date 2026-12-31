@@ -16,7 +16,6 @@ import core.TSpan;
 import inference.Gamma;
 import inference.IT;
 import message.TypeSystemErrors;
-import offensiveUtils.EqTransparent;
 import typeSystem.Sources;
 import typeSystem.TypeScope;
 import utils.Bug;
@@ -37,7 +36,7 @@ public record ToCore(List<B> ctx, Methods meths, TypeScope scope){
     var recvT= new T.RCC(t.rc().orElse(RC.imm), new T.C(d.name(), d.bs().stream().<T>map(b -> new T.X(b.x(), t.span())).toList()), t.span());
     var recv= e.e() instanceof inference.E.X x ? new core.E.X(x.name(), x.src()) : new core.E.Type(recvT, e.e().src());
     var es= e.es().stream().<core.E>map(a -> a instanceof inference.E.Type at ? type(at.type(), at.src()) : recv).toList();
-    var c= new core.E.Call(recv, e.name(), e.rc().orElse(RC.imm), List.of(), es, new EqTransparent<>(null), e.src());
+    var c= new core.E.Call(recv, e.name(), e.rc().orElse(RC.imm), List.of(), es, e.src());
     var err= new TypeSystemErrors(meths::from, meths.p(), new LinkedHashSet<>());
     var m= (TypeScope.Method)scope;
     throw err.mCallFrame(m.l(), m.m(), err.methodNotDeclared(scope, c, d, recvT));
@@ -96,7 +95,7 @@ public record ToCore(List<B> ctx, Methods meths, TypeScope scope){
     var recv= of(e.e(), o.e);
     var fixed= IntStream.range(0, targs.size()).mapToObj(i -> targ(e, targs, i)).toList();
     var args= mapArgs(e.es(), o.es);
-    return new core.E.Call(recv, e.name(), rc, TypeRename.itToT(fixed), args, new EqTransparent<>(null), e.src());
+    return new core.E.Call(recv, e.name(), rc, TypeRename.itToT(fixed), args, e.src());
   }
   private IT targ(inference.E.Call e, List<IT> targs, int i){
     var t= targs.get(i);
